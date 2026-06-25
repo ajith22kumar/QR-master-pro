@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - QRMaster Pro{% endblock %}
+{% block content %}
+<h3 class="mb-4">Analytics Dashboard</h3>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card shadow-sm stat-card">
+      <div class="card-body">
+        <div class="text-muted small">Total QR Codes</div>
+        <div class="display-6 fw-bold">{{ total_qr }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-sm stat-card">
+      <div class="card-body">
+        <div class="text-muted small">Total Downloads</div>
+        <div class="display-6 fw-bold">{{ total_downloads }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="mb-3">QR Types Distribution</h6>
+        <canvas id="typeChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="mb-3">Monthly Usage (Last 6 Months)</h6>
+        <canvas id="monthChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h6 class="mb-3">Recent QR Codes</h6>
+    {% if recent %}
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead><tr><th>Title</th><th>Type</th><th>Created</th><th>Downloads</th></tr></thead>
+        <tbody>
+        {% for r in recent %}
+          <tr>
+            <td><a href="{{ url_for('qr.view_detail', qr_id=r.id) }}">{{ r.title }}</a></td>
+            <td><span class="badge text-bg-secondary">{{ r.qr_type.replace('_',' ').title() }}</span></td>
+            <td>{{ r.created_at.strftime('%b %d, %Y') }}</td>
+            <td>{{ r.download_count }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="text-muted">No QR codes yet. <a href="{{ url_for('qr.generate') }}">Generate your first one</a>.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const typeLabels = {{ type_labels|tojson }};
+const typeCounts = {{ type_counts|tojson }};
+const monthLabels = {{ month_labels|tojson }};
+const monthCounts = {{ month_counts|tojson }};
+
+new Chart(document.getElementById('typeChart'), {
+  type: 'doughnut',
+  data: {
+    labels: typeLabels.length ? typeLabels : ['No data'],
+    datasets: [{
+      data: typeCounts.length ? typeCounts : [1],
+      backgroundColor: ['#0d6efd','#6610f2','#198754','#fd7e14','#dc3545','#20c997','#6c757d','#0dcaf0','#ffc107']
+    }]
+  },
+  options: { plugins: { legend: { position: 'bottom' } } }
+});
+
+new Chart(document.getElementById('monthChart'), {
+  type: 'line',
+  data: {
+    labels: monthLabels,
+    datasets: [{
+      label: 'QR Codes Created',
+      data: monthCounts,
+      borderColor: '#0d6efd',
+      backgroundColor: 'rgba(13,110,253,0.15)',
+      fill: true,
+      tension: 0.3
+    }]
+  },
+  options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+});
+</script>
+{% endblock %}

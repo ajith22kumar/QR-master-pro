@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}QRMaster Pro - Modern QR Code Generator{% endblock %}
+{% block content %}
+<div class="hero text-center py-5 mb-4 rounded-4">
+  <h1 class="display-5 fw-bold mb-3">Generate Beautiful, Custom QR Codes</h1>
+  <p class="lead text-muted mb-4">URLs, WiFi, vCards, WhatsApp links and more &mdash; styled, tracked, and ready to download.</p>
+  <a href="{{ url_for('qr.generate') }}" class="btn btn-primary btn-lg px-4">
+    <i class="fa-solid fa-qrcode me-2"></i>Create a QR Code
+  </a>
+  {% if not current_user.is_authenticated %}
+    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-secondary btn-lg px-4 ms-2">Sign Up Free</a>
+  {% endif %}
+</div>
+
+<div class="row g-4 mb-4">
+  {% set features = [
+    ('fa-palette', 'Full Customization', 'Colors, size, rounded modules, logo overlay and error-correction level.'),
+    ('fa-clock-rotate-left', 'History &amp; Search', 'Save every QR code you generate, searchable and filterable by type and date.'),
+    ('fa-chart-line', 'Analytics Dashboard', 'Track downloads and usage trends with live Chart.js visualizations.')
+  ] %}
+  {% for icon, title, desc in features %}
+  <div class="col-md-4">
+    <div class="card h-100 feature-card text-center p-3">
+      <div class="card-body">
+        <i class="fa-solid {{ icon }} fa-2x mb-3 text-primary"></i>
+        <h5 class="card-title">{{ title }}</h5>
+        <p class="card-text text-muted">{{ desc|safe }}</p>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="text-center mb-4">
+  <h4 class="mb-3">Supported QR Types</h4>
+  <div class="d-flex flex-wrap justify-content-center gap-2">
+    {% for t in ['Website URL','Text','Phone','Email','WhatsApp','WiFi','vCard','Social Media','Business Card'] %}
+      <span class="badge rounded-pill text-bg-light border px-3 py-2">{{ t }}</span>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

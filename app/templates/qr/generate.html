@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Generate QR Code - QRMaster Pro{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h3 class="mb-4">Generate a QR Code</h3>
+        <form method="POST" enctype="multipart/form-data" novalidate id="qrForm">
+          {{ form.hidden_tag() }}
+
+          <div class="mb-3">
+            {{ form.title.label(class="form-label") }}
+            {{ form.title(class="form-control", placeholder="My QR Code") }}
+          </div>
+
+          <div class="mb-3">
+            {{ form.qr_type.label(class="form-label") }}
+            {{ form.qr_type(class="form-select", id="qrType") }}
+          </div>
+
+          <!-- Type-specific field groups, toggled via JS -->
+          <div data-qr-group="url" class="qr-group mb-3">
+            {{ form.url.label(class="form-label") }}
+            {{ form.url(class="form-control", placeholder="https://example.com") }}
+          </div>
+          <div data-qr-group="social" class="qr-group mb-3" style="display:none;">
+            {{ form.url.label(class="form-label", text="Profile / Page URL") }}
+          </div>
+          <div data-qr-group="text" class="qr-group mb-3" style="display:none;">
+            {{ form.text.label(class="form-label") }}
+            {{ form.text(class="form-control", rows=3) }}
+          </div>
+          <div data-qr-group="phone" class="qr-group mb-3" style="display:none;">
+            {{ form.phone.label(class="form-label") }}
+            {{ form.phone(class="form-control", placeholder="+1 555 123 4567") }}
+          </div>
+          <div data-qr-group="email" class="qr-group mb-3" style="display:none;">
+            {{ form.email.label(class="form-label") }}
+            {{ form.email(class="form-control", placeholder="someone@example.com") }}
+            {{ form.subject.label(class="form-label mt-2") }}
+            {{ form.subject(class="form-control") }}
+            {{ form.body.label(class="form-label mt-2") }}
+            {{ form.body(class="form-control", rows=2) }}
+          </div>
+          <div data-qr-group="whatsapp" class="qr-group mb-3" style="display:none;">
+            {{ form.phone.label(class="form-label") }}
+            {{ form.phone(class="form-control", placeholder="15551234567") }}
+            {{ form.message.label(class="form-label mt-2") }}
+            {{ form.message(class="form-control", rows=2) }}
+          </div>
+          <div data-qr-group="wifi" class="qr-group mb-3" style="display:none;">
+            {{ form.ssid.label(class="form-label") }}
+            {{ form.ssid(class="form-control") }}
+            {{ form.password.label(class="form-label mt-2") }}
+            {{ form.password(class="form-control") }}
+            {{ form.encryption.label(class="form-label mt-2") }}
+            {{ form.encryption(class="form-select") }}
+            <div class="form-check mt-2">
+              {{ form.hidden(class="form-check-input") }}
+              {{ form.hidden.label(class="form-check-label") }}
+            </div>
+          </div>
+          <div data-qr-group="vcard business_card" class="qr-group mb-3" style="display:none;">
+            {{ form.name.label(class="form-label") }}
+            {{ form.name(class="form-control") }}
+            {{ form.organization.label(class="form-label mt-2") }}
+            {{ form.organization(class="form-control") }}
+            {{ form.job_title.label(class="form-label mt-2") }}
+            {{ form.job_title(class="form-control") }}
+            {{ form.phone.label(class="form-label mt-2") }}
+            {{ form.phone(class="form-control") }}
+            {{ form.email.label(class="form-label mt-2") }}
+            {{ form.email(class="form-control") }}
+            {{ form.website.label(class="form-label mt-2") }}
+            {{ form.website(class="form-control") }}
+            {{ form.address.label(class="form-label mt-2") }}
+            {{ form.address(class="form-control") }}
+          </div>
+
+          <hr class="my-4">
+          <h5 class="mb-3">Customization</h5>
+
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              {{ form.fg_color.label(class="form-label") }}
+              {{ form.fg_color(class="form-control form-control-color", type="color", value="#000000") }}
+            </div>
+            <div class="col-6">
+              {{ form.bg_color.label(class="form-label") }}
+              {{ form.bg_color(class="form-control form-control-color", type="color", value="#FFFFFF") }}
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              {{ form.size.label(class="form-label") }}
+              {{ form.size(class="form-control") }}
+            </div>
+            <div class="col-6">
+              {{ form.border.label(class="form-label") }}
+              {{ form.border(class="form-control") }}
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3 align-items-center">
+            <div class="col-6">
+              {{ form.error_correction.label(class="form-label") }}
+              {{ form.error_correction(class="form-select") }}
+            </div>
+            <div class="col-6 form-check mt-4">
+              {{ form.rounded(class="form-check-input") }}
+              {{ form.rounded.label(class="form-check-label") }}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            {{ form.logo.label(class="form-label") }}
+            {{ form.logo(class="form-control") }}
+            <div class="form-text">PNG/JPG. Use error-correction "H" for best scan reliability with a logo.</div>
+          </div>
+
+          <div class="mb-3">
+            {{ form.download_format.label(class="form-label") }}
+            {{ form.download_format(class="form-select") }}
+          </div>
+
+          {% if current_user.is_authenticated %}
+          <div class="form-check mb-3">
+            {{ form.save_to_history(class="form-check-input") }}
+            {{ form.save_to_history.label(class="form-check-label") }}
+          </div>
+          {% else %}
+          <div class="alert alert-info small">
+            <a href="{{ url_for('auth.login') }}">Log in</a> to save QR codes to your history.
+          </div>
+          {% endif %}
+
+          {{ form.submit(class="btn btn-primary w-100 btn-lg") }}
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card shadow-sm sticky-top" style="top: 90px;">
+      <div class="card-body p-4 text-center">
+        <h5 class="mb-3">Live Preview</h5>
+        <div id="previewBox" class="preview-box mx-auto mb-3 d-flex align-items-center justify-content-center">
+          <span class="text-muted small">Fill in the form to preview</span>
+        </div>
+        <p class="text-muted small mb-0">Preview is illustrative; final QR is rendered server-side on submit.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/qr_form.js') }}"></script>
+{% endblock %}

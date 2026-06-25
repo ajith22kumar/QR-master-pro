@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ record.title }} - QRMaster Pro{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body p-4 text-center">
+        <h4 class="mb-3">{{ record.title }}</h4>
+        <img src="{{ url_for('static', filename='uploads/qrcodes/' + record.image_filename) }}"
+             class="img-fluid border rounded p-2 mb-3" style="max-width: 280px;">
+        <table class="table table-sm text-start">
+          <tr><th>Type</th><td>{{ record.qr_type.replace('_',' ').title() }}</td></tr>
+          <tr><th>Created</th><td>{{ record.created_at.strftime('%b %d, %Y %H:%M') }}</td></tr>
+          <tr><th>Downloads</th><td>{{ record.download_count }}</td></tr>
+          <tr><th>Error Correction</th><td>{{ record.error_correction }}</td></tr>
+          <tr><th>Colors</th><td>
+            <span class="badge" style="background:{{ record.fg_color }};">{{ record.fg_color }}</span>
+            <span class="badge text-dark border" style="background:{{ record.bg_color }};">{{ record.bg_color }}</span>
+          </td></tr>
+        </table>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+          <a class="btn btn-primary" href="{{ url_for('qr.download', filename=record.image_filename, fmt='png') }}">PNG</a>
+          <a class="btn btn-outline-primary" href="{{ url_for('qr.download', filename=record.image_filename, fmt='jpg') }}">JPG</a>
+          <a class="btn btn-outline-primary" href="{{ url_for('qr.download', filename=record.image_filename, fmt='svg') }}">SVG</a>
+        </div>
+        <a href="{{ url_for('qr.history') }}" class="btn btn-link mt-3">Back to history</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

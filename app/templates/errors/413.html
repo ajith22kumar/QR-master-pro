@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="display-1 fw-bold">413</h1>
+  <p class="lead">The file you uploaded is too large (max 5MB).</p>
+  <a href="{{ url_for('qr.generate') }}" class="btn btn-primary">Try Again</a>
+</div>
+{% endblock %}

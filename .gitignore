@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.env
+instance/
+*.db
+.pytest_cache/
+.coverage
+htmlcov/
+app/static/uploads/qrcodes/*
+app/static/uploads/logos/*
+!app/static/uploads/qrcodes/.gitkeep
+!app/static/uploads/logos/.gitkeep
+venv/
+.venv/
+*.egg-info/

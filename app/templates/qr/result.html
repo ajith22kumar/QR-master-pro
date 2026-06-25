@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Your QR Code - QRMaster Pro{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card shadow-sm text-center">
+      <div class="card-body p-4">
+        <h3 class="mb-3">Your QR Code is Ready</h3>
+        <img src="{{ url_for('static', filename='uploads/qrcodes/' + image_filename) }}"
+             alt="Generated QR Code" class="img-fluid mb-4 border rounded p-2" style="max-width: 320px;">
+
+        <div class="d-flex justify-content-center gap-2 mb-3 flex-wrap">
+          <a class="btn btn-primary" href="{{ url_for('qr.download', filename=image_filename, fmt='png') }}">
+            <i class="fa-solid fa-download me-1"></i>PNG
+          </a>
+          <a class="btn btn-outline-primary" href="{{ url_for('qr.download', filename=image_filename, fmt='jpg') }}">
+            <i class="fa-solid fa-download me-1"></i>JPG
+          </a>
+          <a class="btn btn-outline-primary" href="{{ url_for('qr.download', filename=image_filename, fmt='svg') }}">
+            <i class="fa-solid fa-download me-1"></i>SVG
+          </a>
+        </div>
+
+        {% if saved %}
+          <p class="text-success"><i class="fa-solid fa-circle-check me-1"></i>Saved to your history.</p>
+        {% else %}
+          <p class="text-muted small">Not saved to history{% if not current_user.is_authenticated %} (log in to save QR codes){% endif %}.</p>
+        {% endif %}
+
+        <a href="{{ url_for('qr.generate') }}" class="btn btn-link">Generate another</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
